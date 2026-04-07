@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1" author="lcamacho">
+        <sqlFile path="db/changelog/001-create-courses.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="2" author="lcamacho">
+        <sqlFile path="db/changelog/002-create-topics.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="3" author="lcamacho">
+        <sqlFile path="db/changelog/003-create-questions.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="4" author="lcamacho">
+        <sqlFile path="db/changelog/004-create-answer-options.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="5" author="lcamacho">
+        <sqlFile path="db/changelog/005-create-users.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="6" author="lcamacho">
+        <sqlFile path="db/changelog/006-create-user-answers.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="7" author="lcamacho">
+        <sqlFile path="db/changelog/007-create-topic-progress.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+</databaseChangeLog>

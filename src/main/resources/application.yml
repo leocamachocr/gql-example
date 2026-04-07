@@ -1,0 +1,8 @@
+spring:
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+  graphql:
+    graphiql:
+      enabled: true
+    websocket:
+      path: /graphql

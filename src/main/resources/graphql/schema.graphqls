@@ -1,0 +1,127 @@
+interface Node {
+  id: ID!
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+}
+
+enum MasteryLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+type Course implements Node {
+  id: ID!
+  name: String!
+  description: String
+  topics: [Topic]
+}
+
+type Topic implements Node {
+  id: ID!
+  name: String!
+  description: String
+  questions: [Question]
+}
+
+type Question implements Node {
+  id: ID!
+  content: String!
+  type: QuestionType!
+  options: [AnswerOption]
+}
+
+type AnswerOption {
+  id: ID!
+  content: String!
+}
+
+type User implements Node {
+  id: ID!
+  name: String!
+  email: String!
+}
+
+type UserAnswer {
+  id: ID!
+  isCorrect: Boolean!
+  answeredAt: String!
+}
+
+type TopicProgress {
+  id: ID!
+  topic: Topic!
+  correctAnswers: Int!
+  totalAnswers: Int!
+  masteryScore: Int! @deprecated(reason: "Use masteryLevel instead")
+  masteryLevel: MasteryLevel!
+}
+
+type QuestionEdge {
+  node: Question!
+  cursor: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type QuestionConnection {
+  edges: [QuestionEdge!]!
+  pageInfo: PageInfo!
+}
+
+union SearchResult = Course | Topic
+
+type Query {
+  getCourses: [Course!]!
+  getCourse(id: ID!): Course
+  getTopicsByCourse(courseId: ID!): [Topic!]!
+  getQuestionsByTopic(topicId: ID!, first: Int = 5, after: String): QuestionConnection!
+  getWeakTopics(userId: ID!): [TopicProgress!]!
+  searchCourseOrTopic(term: String!): [SearchResult!]!
+}
+
+type Mutation {
+  createCourse(input: CourseInput!): Course!
+  createTopic(input: TopicInput!): Topic!
+  createQuestion(input: QuestionInput!): Question!
+  answerQuestion(input: AnswerInput!): UserAnswer!
+}
+
+type Subscription {
+  topicProgressUpdated(userId: ID!, topicId: ID!): TopicProgress!
+}
+
+input CourseInput {
+  name: String!
+  description: String
+}
+
+input TopicInput {
+  name: String!
+  description: String
+  courseId: ID!
+}
+
+input QuestionInput {
+  content: String!
+  type: QuestionType!
+  topicId: ID!
+  options: [OptionInput!]!
+}
+
+input OptionInput {
+  content: String!
+  isCorrect: Boolean!
+}
+
+input AnswerInput {
+  userId: ID!
+  questionId: ID!
+  selectedOptionId: ID!
+}

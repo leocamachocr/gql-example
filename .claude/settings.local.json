@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/topicpractice/graphql/resolvers)",
+      "Bash(mkdir -p /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/topicpractice/graphql/types)",
+      "Bash(mkdir -p /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/topicpractice/handlers/commands/impl)",
+      "Bash(mkdir -p /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/topicpractice/handlers/queries/impl)",
+      "Bash(mkdir -p /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/topicpractice/jpa/entities)",
+      "Bash(mkdir -p /c/source-code/temp/gql-example-java/src/test/java/dev/leocamacho/topicpractice/graphql/resolvers)",
+      "Bash(mkdir -p /c/source-code/temp/gql-example-java/src/test/java/dev/leocamacho/topicpractice/handlers)",
+      "Bash(rm /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/gql_example/GqlExampleApplication.java)",
+      "Bash(rm /c/source-code/temp/gql-example-java/src/test/java/dev/leocamacho/gql_example/GqlExampleApplicationTests.java)",
+      "Bash(rmdir /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/gql_example)",
+      "Bash(rmdir /c/source-code/temp/gql-example-java/src/test/java/dev/leocamacho/gql_example)"
+    ]
+  }
+}
