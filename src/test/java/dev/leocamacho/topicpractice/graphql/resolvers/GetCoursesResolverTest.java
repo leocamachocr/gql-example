@@ -3,23 +3,33 @@ package dev.leocamacho.topicpractice.graphql.resolvers;
 import dev.leocamacho.topicpractice.handlers.queries.GetCoursesQuery;
 import dev.leocamacho.topicpractice.jpa.entities.CourseEntity;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.graphql.GraphQlTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.graphql.ExecutionGraphQlService;
+import org.springframework.graphql.test.tester.ExecutionGraphQlServiceTester;
+import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.graphql.test.tester.GraphQlTester;
 
 import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.Mockito.when;
 
-@GraphQlTest(CourseResolver.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("test")
 class GetCoursesResolverTest {
 
     @Autowired
+    private ExecutionGraphQlService graphQlService;
+
     private GraphQlTester graphQlTester;
+
+    @BeforeEach
+    void setup() {
+        graphQlTester = ExecutionGraphQlServiceTester.create(graphQlService);
+    }
 
     @MockitoBean
     private GetCoursesQuery getCoursesQuery;

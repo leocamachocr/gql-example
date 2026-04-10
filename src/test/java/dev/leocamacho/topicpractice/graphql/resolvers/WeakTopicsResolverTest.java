@@ -4,11 +4,14 @@ import dev.leocamacho.topicpractice.handlers.commands.impl.RecalculateProgressHa
 import dev.leocamacho.topicpractice.handlers.queries.GetWeakTopicsQuery;
 import dev.leocamacho.topicpractice.jpa.entities.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.graphql.GraphQlTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.graphql.ExecutionGraphQlService;
+import org.springframework.graphql.test.tester.ExecutionGraphQlServiceTester;
+import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.graphql.test.tester.GraphQlTester;
 import reactor.core.publisher.Sinks;
 
 import java.util.List;
@@ -16,12 +19,19 @@ import java.util.UUID;
 
 import static org.mockito.Mockito.when;
 
-@GraphQlTest(TopicProgressResolver.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("test")
 class WeakTopicsResolverTest {
 
     @Autowired
+    private ExecutionGraphQlService graphQlService;
+
     private GraphQlTester graphQlTester;
+
+    @BeforeEach
+    void setup() {
+        graphQlTester = ExecutionGraphQlServiceTester.create(graphQlService);
+    }
 
     @MockitoBean
     private GetWeakTopicsQuery getWeakTopicsQuery;

@@ -178,8 +178,9 @@ public class DataInitializer implements CommandLineRunner {
             if (options.isEmpty()) continue;
 
             boolean shouldBeCorrect = corrects < correctCount && (totalCount - answered) <= (correctCount - corrects + 1);
+            int finalCorrects = corrects;
             AnswerOptionEntity chosen = options.stream()
-                    .filter(o -> o.isCorrect() == (corrects < correctCount))
+                    .filter(o -> o.isCorrect() == (finalCorrects < correctCount))
                     .findFirst()
                     .orElse(options.get(0));
 

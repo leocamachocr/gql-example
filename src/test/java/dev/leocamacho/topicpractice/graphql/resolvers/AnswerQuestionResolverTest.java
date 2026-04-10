@@ -3,11 +3,14 @@ package dev.leocamacho.topicpractice.graphql.resolvers;
 import dev.leocamacho.topicpractice.handlers.commands.AnswerQuestionHandler;
 import dev.leocamacho.topicpractice.jpa.entities.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.graphql.GraphQlTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.graphql.ExecutionGraphQlService;
+import org.springframework.graphql.test.tester.ExecutionGraphQlServiceTester;
+import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.graphql.test.tester.GraphQlTester;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -15,12 +18,19 @@ import java.util.UUID;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@GraphQlTest(UserAnswerResolver.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("test")
 class AnswerQuestionResolverTest {
 
     @Autowired
+    private ExecutionGraphQlService graphQlService;
+
     private GraphQlTester graphQlTester;
+
+    @BeforeEach
+    void setup() {
+        graphQlTester = ExecutionGraphQlServiceTester.create(graphQlService);
+    }
 
     @MockitoBean
     private AnswerQuestionHandler answerQuestionHandler;

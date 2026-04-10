@@ -11,7 +11,21 @@
       "Bash(rm /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/gql_example/GqlExampleApplication.java)",
       "Bash(rm /c/source-code/temp/gql-example-java/src/test/java/dev/leocamacho/gql_example/GqlExampleApplicationTests.java)",
       "Bash(rmdir /c/source-code/temp/gql-example-java/src/main/java/dev/leocamacho/gql_example)",
-      "Bash(rmdir /c/source-code/temp/gql-example-java/src/test/java/dev/leocamacho/gql_example)"
+      "Bash(rmdir /c/source-code/temp/gql-example-java/src/test/java/dev/leocamacho/gql_example)",
+      "Bash(./mvnw test:*)",
+      "Read(//mnt/c/source-code/git-personal/**)",
+      "Bash(./gradlew test:*)",
+      "Bash(jar tf:*)",
+      "Bash(grep -v \"^META\\\\|^org/springframework/boot/test/autoconfigure/$\\\\|^org/springframework/boot/test/$\\\\|^org/$\\\\|^org/springframework/$\\\\|^org/springframework/boot/$\\\\|^org/springframework/boot/test/autoconfigure/jdbc\\\\|^org/springframework/boot/test/autoconfigure/json\")",
+      "Bash(./gradlew dependencies:*)",
+      "Bash(grep -v \"\\\\$\")",
+      "Bash(curl -s \"https://search.maven.org/solrsearch/select?q=g:com.tngtech.archunit+AND+a:archunit-junit5&rows=5&wt=json\")",
+      "Bash(javap -verbose build/classes/java/main/dev/leocamacho/topicpractice/jpa/entities/CourseEntity.class)",
+      "Bash(cat .github/instructions/*.md)",
+      "Bash(python3:*)",
+      "Bash(py --version)",
+      "Bash(py:*)",
+      "Bash(PYTHONIOENCODING=utf-8 py:*)"
     ]
   }
 }
