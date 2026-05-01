@@ -125,3 +125,10 @@ input AnswerInput {
   questionId: ID!
   selectedOptionId: ID!
 }
+
+input CreateQuizInput {
+  courseId: ID!
+  topicId: ID!
+  questionCount: Int!
+}
+

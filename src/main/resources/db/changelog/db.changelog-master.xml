@@ -33,4 +33,12 @@
         <sqlFile path="db/changelog/007-create-topic-progress.sql" relativeToChangelogFile="false"/>
     </changeSet>
 
+    <changeSet id="8" author="lcamacho">
+        <sqlFile path="db/changelog/008-create-quizzes.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="9" author="lcamacho">
+        <sqlFile path="db/changelog/009-create-quiz-questions.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
 </databaseChangeLog>

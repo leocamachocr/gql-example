@@ -8,7 +8,9 @@ public enum ErrorCode {
     USER_NOT_FOUND(404, "User not found"),
     INVALID_OPTION(400, "Selected option does not belong to this question"),
     NO_CORRECT_OPTION(400, "Question must have exactly one correct option"),
-    NAME_ALREADY_EXISTS(409, "Name already exists");
+    NAME_ALREADY_EXISTS(409, "Name already exists"),
+    INSUFFICIENT_QUESTIONS(400, "Topic does not have enough questions to create quiz"),
+    INVALID_QUESTION_COUNT(400, "Question count must be greater than 0");
 
     private final int httpStatus;
     private final String message;
