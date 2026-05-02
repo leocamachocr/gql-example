@@ -25,7 +25,8 @@
       "Bash(python3:*)",
       "Bash(py --version)",
       "Bash(py:*)",
-      "Bash(PYTHONIOENCODING=utf-8 py:*)"
+      "Bash(PYTHONIOENCODING=utf-8 py:*)",
+      "PowerShell(.\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\initialize-repo.ps1)"
     ]
   }
 }
