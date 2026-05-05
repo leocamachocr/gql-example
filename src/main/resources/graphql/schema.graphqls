@@ -84,6 +84,8 @@ type Query {
   getQuestionsByTopic(topicId: ID!, first: Int = 5, after: String): QuestionConnection!
   getWeakTopics(userId: ID!): [TopicProgress!]!
   searchCourseOrTopic(term: String!): [SearchResult!]!
+  getComments(targetType: CommentTargetType!, targetId: ID!): [Comment!]!
+  getReplies(parentCommentId: ID!): [Comment!]!
 }
 
 type Mutation {
@@ -91,6 +93,8 @@ type Mutation {
   createTopic(input: TopicInput!): Topic!
   createQuestion(input: QuestionInput!): Question!
   answerQuestion(input: AnswerInput!): UserAnswer!
+  postComment(input: PostCommentInput!): Comment!
+  voteComment(input: VoteCommentInput!): Comment!
 }
 
 type Subscription {
@@ -130,5 +134,43 @@ input CreateQuizInput {
   courseId: ID!
   topicId: ID!
   questionCount: Int!
+}
+
+enum CommentTargetType {
+  QUESTION
+  COURSE
+}
+
+enum KarmaVoteValue {
+  UPVOTE
+  DOWNVOTE
+  REMOVE
+}
+
+type Comment {
+  id: ID!
+  content: String!
+  authorId: ID!
+  authorDisplayName: String!
+  createdAt: String!
+  karma: Int!
+  upvotes: Int!
+  downvotes: Int!
+  replies: [Comment!]!
+}
+
+input PostCommentInput {
+  targetType: CommentTargetType!
+  targetId: ID!
+  parentCommentId: ID
+  authorId: ID!
+  authorDisplayName: String!
+  content: String!
+}
+
+input VoteCommentInput {
+  commentId: ID!
+  voterId: ID!
+  value: KarmaVoteValue!
 }
 

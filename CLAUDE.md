@@ -82,8 +82,10 @@ init/                ← DataInitializer (solo perfil local)
 
 > Lineamientos completos para puertos y adaptadores en `.github/instructions/ports-and-adapters.instructions.md`
 
-**Excepción documentada:** `QuestionResolver` usa `AnswerOptionRepository` directamente
-para `@BatchMapping`. La regla ArchUnit de resolvers→jpa está deshabilitada por este motivo.
+**Excepciones documentadas (resolvers → jpa directo):**
+- `QuestionResolver` usa `AnswerOptionRepository` para `@BatchMapping(options)`.
+- `CommentResolver` usa `CommentRepository` y `KarmaVoteRepository` para `@BatchMapping(replies/karma/upvotes/downvotes)`.
+La regla ArchUnit de resolvers→jpa está deshabilitada por este motivo.
 
 ## Patrones establecidos
 
@@ -205,3 +207,9 @@ Estás en el código de backend Java. Reglas adicionales para esta capa:
 - [ ] No hay `TODO` sin resolver en el código entregado
 - [ ] Nuevas tablas tienen su migración Liquibase creada
 - [ ] Tests de resolver usan `@SpringBootTest` con `ExecutionGraphQlServiceTester`
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan
+at specs/001-comment-forum-karma/plan.md
+<!-- SPECKIT END -->

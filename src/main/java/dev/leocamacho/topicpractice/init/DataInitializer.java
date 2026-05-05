@@ -2,6 +2,8 @@ package dev.leocamacho.topicpractice.init;
 
 import dev.leocamacho.topicpractice.jpa.entities.*;
 import dev.leocamacho.topicpractice.jpa.repositories.*;
+import dev.leocamacho.topicpractice.models.CommentTargetType;
+import dev.leocamacho.topicpractice.models.KarmaVoteValue;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -22,6 +24,9 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final UserAnswerRepository userAnswerRepository;
     private final TopicProgressRepository topicProgressRepository;
+    private final CommentThreadRepository commentThreadRepository;
+    private final CommentRepository commentRepository;
+    private final KarmaVoteRepository karmaVoteRepository;
 
     public DataInitializer(CourseRepository courseRepository,
                            TopicRepository topicRepository,
@@ -29,7 +34,10 @@ public class DataInitializer implements CommandLineRunner {
                            AnswerOptionRepository answerOptionRepository,
                            UserRepository userRepository,
                            UserAnswerRepository userAnswerRepository,
-                           TopicProgressRepository topicProgressRepository) {
+                           TopicProgressRepository topicProgressRepository,
+                           CommentThreadRepository commentThreadRepository,
+                           CommentRepository commentRepository,
+                           KarmaVoteRepository karmaVoteRepository) {
         this.courseRepository = courseRepository;
         this.topicRepository = topicRepository;
         this.questionRepository = questionRepository;
@@ -37,6 +45,9 @@ public class DataInitializer implements CommandLineRunner {
         this.userRepository = userRepository;
         this.userAnswerRepository = userAnswerRepository;
         this.topicProgressRepository = topicProgressRepository;
+        this.commentThreadRepository = commentThreadRepository;
+        this.commentRepository = commentRepository;
+        this.karmaVoteRepository = karmaVoteRepository;
     }
 
     @Override
@@ -80,6 +91,44 @@ public class DataInitializer implements CommandLineRunner {
             var questions = createQuestionsForTopic(topic);
             questionsByTopic.add(questions);
         }
+
+        // ── Comentarios de ejemplo ────────────────────────────
+        var firstQuestion = questionsByTopic.get(0).get(0);
+        var thread = new CommentThreadEntity();
+        thread.setTargetType(CommentTargetType.QUESTION);
+        thread.setTargetId(firstQuestion.getId());
+        commentThreadRepository.save(thread);
+
+        var comment1 = new CommentEntity();
+        comment1.setAuthor(ada);
+        comment1.setAuthorDisplayName(ada.getName());
+        comment1.setContent("Excelente pregunta, muy relevante para el examen.");
+        comment1.setThread(thread);
+        comment1.setCreatedAt(LocalDateTime.now().minusHours(2));
+        commentRepository.save(comment1);
+
+        var comment2 = new CommentEntity();
+        comment2.setAuthor(alan);
+        comment2.setAuthorDisplayName(alan.getName());
+        comment2.setContent("Concuerdo, además conviene revisar la documentación oficial.");
+        comment2.setThread(thread);
+        comment2.setCreatedAt(LocalDateTime.now().minusHours(1));
+        commentRepository.save(comment2);
+
+        var reply = new CommentEntity();
+        reply.setAuthor(ada);
+        reply.setAuthorDisplayName(ada.getName());
+        reply.setContent("Gracias por el dato, lo revisaré.");
+        reply.setThread(thread);
+        reply.setParentComment(comment2);
+        reply.setCreatedAt(LocalDateTime.now().minusMinutes(30));
+        commentRepository.save(reply);
+
+        var upvote = new KarmaVoteEntity();
+        upvote.setComment(comment2);
+        upvote.setVoter(ada);
+        upvote.setValue(1);
+        karmaVoteRepository.save(upvote);
 
         // ── Respuestas simuladas para Ada ─────────────────────
         // 2 tópicos LOW (mastery < 40): iam, s3

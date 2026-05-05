@@ -25,7 +25,27 @@
       "Bash(python3:*)",
       "Bash(py --version)",
       "Bash(py:*)",
-      "Bash(PYTHONIOENCODING=utf-8 py:*)"
+      "Bash(PYTHONIOENCODING=utf-8 py:*)",
+      "PowerShell(.\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\initialize-repo.ps1)",
+      "PowerShell(.\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\create-new-feature.ps1 -Json -ShortName \"comment-forum-karma\" \"Sistema de comentarios tipo foro con karma\")",
+      "PowerShell(New-Item *)",
+      "PowerShell(.\\\\.specify\\\\scripts\\\\powershell\\\\check-prerequisites.ps1 -Json -PathsOnly)",
+      "PowerShell(.\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\auto-commit.ps1 after_clarify)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "PowerShell(.\\\\.specify\\\\scripts\\\\powershell\\\\setup-plan.ps1 -Json)",
+      "Bash(Get-ChildItem -Path \"C:\\\\source-code\\\\git-personal\\\\gql-example\" -Force)",
+      "Bash(Select-Object Name)",
+      "PowerShell(.\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\auto-commit.ps1 after_plan)",
+      "PowerShell(.\\\\.specify\\\\scripts\\\\powershell\\\\setup-tasks.ps1 -Json)",
+      "PowerShell(.\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\auto-commit.ps1 after_tasks)",
+      "PowerShell(.\\\\.specify\\\\scripts\\\\powershell\\\\check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks)",
+      "Bash(find C:\\\\\\\\source-code\\\\\\\\git-personal\\\\\\\\gql-example -name \"*HandlerImplTest.java\" -type f)",
+      "Bash(powershell -Command \"\\(Get-Content 'specs/001-comment-forum-karma/tasks.md'\\) -replace '- \\\\[ \\\\] T', '- [X] T' | Set-Content 'specs/001-comment-forum-karma/tasks.md'\")",
+      "PowerShell(.specify/extensions/git/scripts/powershell/auto-commit.ps1 after_implement)",
+      "PowerShell(& \"C:\\\\source-code\\\\git-personal\\\\gql-example\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\auto-commit.ps1\" \"after_implement\")",
+      "PowerShell(& \"C:\\\\source-code\\\\git-personal\\\\gql-example\\\\.specify\\\\scripts\\\\powershell\\\\check-prerequisites.ps1\" -Json)",
+      "PowerShell(& \"C:\\\\source-code\\\\git-personal\\\\gql-example\\\\.specify\\\\extensions\\\\git\\\\scripts\\\\powershell\\\\auto-commit.ps1\" \"after_checklist\")"
     ]
   }
 }

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizGen — Generador de Preguntas con IA Local</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #161a24;
+      --border:    #252b3b;
+      --accent:    #5eead4;
+      --accent2:   #f97316;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --correct:   #4ade80;
+      --wrong:     #f87171;
+      --radius:    12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ── noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; width: 100%; max-width: 780px; }
+
+    /* ── header ── */
+    header { margin-bottom: 2.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.1; }
+    h1 span { color: var(--accent2); }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+
+    /* ── cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .card-title {
+      font-size: 0.78rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+
+    /* ── form elements ── */
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.88rem;
+      padding: 0.75rem 1rem;
+      resize: vertical;
+      transition: border-color 0.2s;
+      line-height: 1.6;
+    }
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { min-height: 140px; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+    /* ── generate button ── */
+    .btn-generate {
+      width: 100%;
+      background: var(--accent);
+      color: #0d0f14;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.9rem 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 0.5rem;
+    }
+    .btn-generate:hover { background: #99f6e4; }
+    .btn-generate:active { transform: scale(0.98); }
+    .btn-generate:disabled { background: var(--muted); cursor: not-allowed; opacity: 0.6; }
+
+    /* ── spinner ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(0,0,0,0.3);
+      border-top-color: #0d0f14;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .loading .spinner { display: block; }
+    .loading .btn-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── status bar ── */
+    .status-bar {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      min-height: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-bar.error { color: var(--wrong); }
+    .status-bar.success { color: var(--correct); }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── quiz output ── */
+    .quiz-section { display: none; }
+    .quiz-section.visible { display: block; }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .quiz-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── question card ── */
+    .question-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.35s ease both;
+    }
+    .question-card:nth-child(2) { animation-delay: 0.07s; }
+    .question-card:nth-child(3) { animation-delay: 0.14s; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent2);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .q-text {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 0.5rem; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 0.9rem;
+    }
+    .option:hover:not(.disabled) {
+      border-color: var(--accent);
+      background: rgba(94, 234, 212, 0.05);
+    }
+    .option.selected { border-color: var(--accent); background: rgba(94,234,212,0.08); }
+    .option.correct  { border-color: var(--correct); background: rgba(74,222,128,0.1); }
+    .option.wrong    { border-color: var(--wrong);   background: rgba(248,113,113,0.1); }
+    .option.disabled { cursor: default; }
+
+    .opt-key {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      width: 1.25rem;
+      flex-shrink: 0;
+    }
+    .option.selected .opt-key { color: var(--accent); }
+    .option.correct  .opt-key { color: var(--correct); }
+    .option.wrong    .opt-key { color: var(--wrong); }
+
+    .explanation {
+      margin-top: 0.85rem;
+      padding: 0.75rem 1rem;
+      background: rgba(94, 234, 212, 0.06);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      display: none;
+    }
+    .explanation.visible { display: block; }
+
+    /* ── score ── */
+    .score-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .score-label { font-size: 0.85rem; color: var(--muted); }
+    .score-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── raw json debug ── */
+    details {
+      margin-top: 0.75rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+    }
+    summary { color: var(--muted); cursor: pointer; }
+    pre {
+      margin-top: 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <span class="label">// quiz-gen v1.0 — powered by ollama local</span>
+    <h1>Generador de<br/><span>Preguntas con IA</span></h1>
+    <p class="subtitle">Pegá un texto, definí el objetivo de aprendizaje y obtené 3 preguntas de selección única.</p>
+  </header>
+
+  <!-- ── INPUT CARD ── -->
+  <div class="card">
+    <div class="card-title">01 · Configuración</div>
+
+    <div class="row" style="margin-bottom:1rem">
+      <div>
+        <label for="model">Modelo Ollama</label>
+        <input type="text" id="model" value="qwen2.5:7b" placeholder="qwen2.5:7b" />
+      </div>
+      <div>
+        <label for="objective">Objetivo de aprendizaje</label>
+        <input type="text" id="objective" placeholder="ej: comprender el ciclo del agua" />
+      </div>
+    </div>
+
+    <label for="content">Texto fuente</label>
+    <textarea id="content" placeholder="Pegá aquí el contenido del que se generarán las preguntas…"></textarea>
+
+    <button class="btn-generate" id="btnGenerate" onclick="generateQuiz()">
+      <span class="btn-text">✦ Generar preguntas</span>
+      <div class="spinner"></div>
+    </button>
+  </div>
+
+  <!-- ── STATUS ── -->
+  <div class="status-bar" id="status"></div>
+
+  <!-- ── QUIZ OUTPUT ── -->
+  <section class="quiz-section" id="quizSection">
+    <div class="quiz-header">
+      <h2>Preguntas generadas</h2>
+      <button class="btn-reset" onclick="resetQuiz()">↺ Reiniciar</button>
+    </div>
+    <div id="quizCards"></div>
+    <div class="score-bar" id="scoreBar" style="display:none">
+      <div>
+        <div class="score-label">Puntaje final</div>
+        <div class="score-value" id="scoreValue">0 / 3</div>
+      </div>
+      <div style="font-size:0.85rem;color:var(--muted);max-width:300px;line-height:1.5" id="scoreFeedback"></div>
+    </div>
+    <details id="rawDebug" style="display:none">
+      <summary>Ver respuesta JSON del modelo</summary>
+      <pre id="rawJson"></pre>
+    </details>
+  </section>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// Estado global
+// ─────────────────────────────────────────────
+let quizData = [];
+let answers  = {};
+let answered = 0;
+
+// ─────────────────────────────────────────────
+// Genera el quiz llamando a Ollama local
+// ─────────────────────────────────────────────
+async function generateQuiz() {
+  const model     = document.getElementById('model').value.trim()     || 'qwen2.5:7b';
+  const objective = document.getElementById('objective').value.trim() || 'comprender el texto';
+  const content   = document.getElementById('content').value.trim();
+
+  if (!content) { setStatus('Pegá un texto primero.', 'error'); return; }
+
+  setLoading(true);
+  setStatus('Consultando modelo local…', '');
+  resetQuiz(false);
+
+  const systemPrompt = `Eres un experto en diseño instruccional. 
+Tu única tarea es generar exactamente 3 preguntas de selección única en español, 
+basadas en un texto fuente y un objetivo de aprendizaje dado.
+
+REGLAS ESTRICTAS:
+- Genera EXACTAMENTE 3 preguntas.
+- Cada pregunta tiene EXACTAMENTE 4 opciones (a, b, c, d).
+- Solo UNA opción es correcta.
+- Incluye una explicación breve de la respuesta correcta.
+- Responde ÚNICAMENTE con JSON válido, sin texto extra, sin backticks.
+
+Formato de respuesta (JSON):
+{
+  "questions": [
+    {
+      "question": "Texto de la pregunta",
+      "options": {
+        "a": "Opción A",
+        "b": "Opción B",
+        "c": "Opción C",
+        "d": "Opción D"
+      },
+      "correct": "a",
+      "explanation": "Porque..."
+    }
+  ]
+}`;
+
+  const userPrompt = `OBJETIVO DE APRENDIZAJE: ${objective}
+
+TEXTO FUENTE:
+${content}
+
+Genera las 3 preguntas ahora.`;
+
+  try {
+    const res = await fetch('http://localhost:11434/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user',   content: userPrompt   }
+        ],
+        temperature: 0.4,
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(`Ollama respondió ${res.status}: ${err}`);
+    }
+
+    const data = await res.json();
+    const raw  = data.choices?.[0]?.message?.content ?? '';
+
+    // Mostrar raw en debug
+    document.getElementById('rawJson').textContent = raw;
+    document.getElementById('rawDebug').style.display = 'block';
+
+    // Limpiar posibles backticks que el modelo pueda agregar
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    const parsed  = JSON.parse(cleaned);
+
+    if (!parsed.questions || parsed.questions.length === 0) {
+      throw new Error('El modelo no retornó preguntas válidas.');
+    }
+
+    quizData = parsed.questions;
+    renderQuiz();
+    setStatus(`✓ ${quizData.length} preguntas generadas con ${model}`, 'success');
+
+  } catch (e) {
+    console.error(e);
+    if (e.message.includes('fetch')) {
+      setStatus('No se pudo conectar con Ollama. ¿Está corriendo en localhost:11434?', 'error');
+    } else {
+      setStatus(`Error: ${e.message}`, 'error');
+    }
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ─────────────────────────────────────────────
+// Renderiza las preguntas
+// ─────────────────────────────────────────────
+function renderQuiz() {
+  const section = document.getElementById('quizSection');
+  const cards   = document.getElementById('quizCards');
+  cards.innerHTML = '';
+  answers  = {};
+  answered = 0;
+
+  quizData.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-${i}`;
+
+    const keys = ['a','b','c','d'];
+    const optionsHTML = keys.map(k => `
+      <div class="option" id="opt-${i}-${k}" onclick="selectOption(${i}, '${k}')">
+        <span class="opt-key">${k})</span>
+        <span>${q.options[k] ?? ''}</span>
+      </div>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="q-number">Pregunta ${i+1} de ${quizData.length}</div>
+      <div class="q-text">${q.question}</div>
+      <div class="options">${optionsHTML}</div>
+      <div class="explanation" id="exp-${i}">${q.explanation ?? ''}</div>
+    `;
+    cards.appendChild(card);
+  });
+
+  section.classList.add('visible');
+  document.getElementById('scoreBar').style.display = 'none';
+}
+
+// ─────────────────────────────────────────────
+// Maneja selección de respuesta
+// ─────────────────────────────────────────────
+function selectOption(qi, key) {
+  if (answers[qi] !== undefined) return; // ya respondió
+  answers[qi] = key;
+  answered++;
+
+  const q       = quizData[qi];
+  const correct = q.correct.toLowerCase();
+  const keys    = ['a','b','c','d'];
+
+  keys.forEach(k => {
+    const el = document.getElementById(`opt-${qi}-${k}`);
+    el.classList.add('disabled');
+    if (k === correct) el.classList.add('correct');
+    if (k === key && k !== correct) el.classList.add('wrong');
+    if (k === key) el.classList.add('selected');
+  });
+
+  document.getElementById(`exp-${qi}`).classList.add('visible');
+
+  // Mostrar score cuando terminó todo
+  if (answered === quizData.length) showScore();
+}
+
+// ─────────────────────────────────────────────
+// Score final
+// ─────────────────────────────────────────────
+function showScore() {
+  let score = 0;
+  quizData.forEach((q, i) => {
+    if (answers[i] === q.correct.toLowerCase()) score++;
+  });
+
+  const total    = quizData.length;
+  const pct      = Math.round((score / total) * 100);
+  const feedbacks = [
+    'Revisá el material nuevamente — ¡podés mejorar!',
+    'Buen esfuerzo. Reforzá los conceptos que fallaste.',
+    '¡Excelente! Dominás el tema muy bien.'
+  ];
+  const fb = score === total ? feedbacks[2] : score >= total/2 ? feedbacks[1] : feedbacks[0];
+
+  document.getElementById('scoreValue').textContent = `${score} / ${total}`;
+  document.getElementById('scoreFeedback').textContent = `${pct}% — ${fb}`;
+  document.getElementById('scoreBar').style.display = 'flex';
+  document.getElementById('scoreBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ─────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────
+function resetQuiz(clearInputs = false) {
+  quizData = []; answers = {}; answered = 0;
+  document.getElementById('quizCards').innerHTML = '';
+  document.getElementById('quizSection').classList.remove('visible');
+  document.getElementById('scoreBar').style.display = 'none';
+  document.getElementById('rawDebug').style.display = 'none';
+  if (clearInputs) {
+    document.getElementById('content').value   = '';
+    document.getElementById('objective').value = '';
+  }
+  setStatus('', '');
+}
+
+function setStatus(msg, type) {
+  const el = document.getElementById('status');
+  el.className = 'status-bar' + (type ? ' ' + type : '');
+  if (!msg) { el.innerHTML = ''; return; }
+  const dot = type === '' ? '<div class="dot"></div>' : '';
+  el.innerHTML = `${dot} ${msg}`;
+}
+
+function setLoading(on) {
+  const btn = document.getElementById('btnGenerate');
+  btn.disabled = on;
+  btn.classList.toggle('loading', on);
+}
+
+// Demo rápido al cargar
+window.onload = () => {
+  document.getElementById('objective').value = 'Comprender los fundamentos del ciclo del agua';
+  document.getElementById('content').value =
+`El ciclo del agua, también llamado ciclo hidrológico, describe el movimiento continuo del agua en la Tierra y su atmósfera. 
+
+Las etapas principales son:
+1. Evaporación: el calor solar convierte el agua líquida de océanos, ríos y lagos en vapor de agua.
+2. Condensación: el vapor asciende, se enfría y forma nubes compuestas de gotitas diminutas.
+3. Precipitación: cuando las gotitas se acumulan, caen como lluvia, nieve o granizo.
+4. Escorrentía e infiltración: el agua se desliza por la superficie hacia ríos y mares, o se filtra al subsuelo formando acuíferos.
+
+Este ciclo es fundamental para distribuir el calor en el planeta y mantener los ecosistemas.`;
+};
+</script>
+</body>
+</html>
