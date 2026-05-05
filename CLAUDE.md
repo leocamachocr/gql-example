@@ -82,8 +82,10 @@ init/                ← DataInitializer (solo perfil local)
 
 > Lineamientos completos para puertos y adaptadores en `.github/instructions/ports-and-adapters.instructions.md`
 
-**Excepción documentada:** `QuestionResolver` usa `AnswerOptionRepository` directamente
-para `@BatchMapping`. La regla ArchUnit de resolvers→jpa está deshabilitada por este motivo.
+**Excepciones documentadas (resolvers → jpa directo):**
+- `QuestionResolver` usa `AnswerOptionRepository` para `@BatchMapping(options)`.
+- `CommentResolver` usa `CommentRepository` y `KarmaVoteRepository` para `@BatchMapping(replies/karma/upvotes/downvotes)`.
+La regla ArchUnit de resolvers→jpa está deshabilitada por este motivo.
 
 ## Patrones establecidos
 

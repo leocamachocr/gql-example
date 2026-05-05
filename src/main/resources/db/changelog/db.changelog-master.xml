@@ -41,4 +41,16 @@
         <sqlFile path="db/changelog/009-create-quiz-questions.sql" relativeToChangelogFile="false"/>
     </changeSet>
 
+    <changeSet id="10" author="lcamacho">
+        <sqlFile path="db/changelog/010-create-comment-threads.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="11" author="lcamacho">
+        <sqlFile path="db/changelog/011-create-comments.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
+    <changeSet id="12" author="lcamacho">
+        <sqlFile path="db/changelog/012-create-karma-votes.sql" relativeToChangelogFile="false"/>
+    </changeSet>
+
 </databaseChangeLog>

@@ -10,7 +10,11 @@ public enum ErrorCode {
     NO_CORRECT_OPTION(400, "Question must have exactly one correct option"),
     NAME_ALREADY_EXISTS(409, "Name already exists"),
     INSUFFICIENT_QUESTIONS(400, "Topic does not have enough questions to create quiz"),
-    INVALID_QUESTION_COUNT(400, "Question count must be greater than 0");
+    INVALID_QUESTION_COUNT(400, "Question count must be greater than 0"),
+    COMMENT_NOT_FOUND(404, "Comment not found"),
+    COMMENT_THREAD_NOT_FOUND(404, "Comment thread not found"),
+    SELF_VOTE_NOT_ALLOWED(400, "Cannot vote on your own comment"),
+    COMMENT_CONTENT_INVALID(400, "Comment content must be between 1 and 2000 characters");
 
     private final int httpStatus;
     private final String message;

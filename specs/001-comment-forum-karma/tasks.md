@@ -25,9 +25,9 @@ y verificación independiente de cada historia.
 
 **Purpose**: Tipos de dominio compartidos necesarios antes de cualquier historia.
 
-- [ ] T001 [P] Add COMMENT_NOT_FOUND, COMMENT_THREAD_NOT_FOUND, SELF_VOTE_NOT_ALLOWED, COMMENT_CONTENT_INVALID to `src/main/java/dev/leocamacho/topicpractice/models/ErrorCode.java`
-- [ ] T002 [P] Create `CommentTargetType` enum (QUESTION, COURSE) in `src/main/java/dev/leocamacho/topicpractice/models/CommentTargetType.java`
-- [ ] T003 [P] Create `KarmaVoteValue` enum (UPVOTE, DOWNVOTE, REMOVE) in `src/main/java/dev/leocamacho/topicpractice/models/KarmaVoteValue.java`
+- [X] T001 [P] Add COMMENT_NOT_FOUND, COMMENT_THREAD_NOT_FOUND, SELF_VOTE_NOT_ALLOWED, COMMENT_CONTENT_INVALID to `src/main/java/dev/leocamacho/topicpractice/models/ErrorCode.java`
+- [X] T002 [P] Create `CommentTargetType` enum (QUESTION, COURSE) in `src/main/java/dev/leocamacho/topicpractice/models/CommentTargetType.java`
+- [X] T003 [P] Create `KarmaVoteValue` enum (UPVOTE, DOWNVOTE, REMOVE) in `src/main/java/dev/leocamacho/topicpractice/models/KarmaVoteValue.java`
 
 ---
 
@@ -39,30 +39,30 @@ y verificación independiente de cada historia.
 
 **Migraciones** (deben crearse en orden por restricciones FK):
 
-- [ ] T004 Create `src/main/resources/db/changelog/010-create-comment-threads.sql` — tabla `comment_threads (id UUID PK, target_type VARCHAR(20) NOT NULL, target_id UUID NOT NULL, UNIQUE(target_type, target_id))`
-- [ ] T005 Register changeset 010 at the end of `src/main/resources/db/changelog/db.changelog-master.xml` with `author="lcamacho"`
-- [ ] T006 Create `src/main/resources/db/changelog/011-create-comments.sql` — tabla `comments (id, content VARCHAR(2000) NOT NULL, author_id UUID NOT NULL FK→users.id, author_display_name VARCHAR(255) NOT NULL, thread_id UUID NOT NULL FK→comment_threads.id, parent_comment_id UUID NULL FK→comments.id, created_at TIMESTAMP NOT NULL)` con índices en `thread_id` y `parent_comment_id`
-- [ ] T007 Register changeset 011 at the end of `src/main/resources/db/changelog/db.changelog-master.xml`
-- [ ] T008 Create `src/main/resources/db/changelog/012-create-karma-votes.sql` — tabla `karma_votes (id, comment_id UUID NOT NULL FK→comments.id, voter_id UUID NOT NULL FK→users.id, value SMALLINT NOT NULL CHECK(value IN (-1,1)), UNIQUE(comment_id, voter_id))`
-- [ ] T009 Register changeset 012 at the end of `src/main/resources/db/changelog/db.changelog-master.xml`
+- [X] T004 Create `src/main/resources/db/changelog/010-create-comment-threads.sql` — tabla `comment_threads (id UUID PK, target_type VARCHAR(20) NOT NULL, target_id UUID NOT NULL, UNIQUE(target_type, target_id))`
+- [X] T005 Register changeset 010 at the end of `src/main/resources/db/changelog/db.changelog-master.xml` with `author="lcamacho"`
+- [X] T006 Create `src/main/resources/db/changelog/011-create-comments.sql` — tabla `comments (id, content VARCHAR(2000) NOT NULL, author_id UUID NOT NULL FK→users.id, author_display_name VARCHAR(255) NOT NULL, thread_id UUID NOT NULL FK→comment_threads.id, parent_comment_id UUID NULL FK→comments.id, created_at TIMESTAMP NOT NULL)` con índices en `thread_id` y `parent_comment_id`
+- [X] T007 Register changeset 011 at the end of `src/main/resources/db/changelog/db.changelog-master.xml`
+- [X] T008 Create `src/main/resources/db/changelog/012-create-karma-votes.sql` — tabla `karma_votes (id, comment_id UUID NOT NULL FK→comments.id, voter_id UUID NOT NULL FK→users.id, value SMALLINT NOT NULL CHECK(value IN (-1,1)), UNIQUE(comment_id, voter_id))`
+- [X] T009 Register changeset 012 at the end of `src/main/resources/db/changelog/db.changelog-master.xml`
 
 **Entidades JPA** (pueden crearse en paralelo; requieren T004–T009 para tests):
 
-- [ ] T010 [P] Create `CommentThreadEntity` (@Entity, @Table("comment_threads"), @UuidGenerator id, @Enumerated(STRING) targetType, UUID targetId, @Column unique constraint via @Table uniqueConstraints) in `src/main/java/dev/leocamacho/topicpractice/jpa/entities/CommentThreadEntity.java`
-- [ ] T011 [P] Create `CommentEntity` (@Entity, @Table("comments"), @UuidGenerator id, content VARCHAR(2000), @ManyToOne(LAZY) UserEntity author, authorDisplayName, @ManyToOne(LAZY) CommentThreadEntity thread, @ManyToOne(LAZY, nullable) CommentEntity parentComment, LocalDateTime createdAt) in `src/main/java/dev/leocamacho/topicpractice/jpa/entities/CommentEntity.java`
-- [ ] T012 [P] Create `KarmaVoteEntity` (@Entity, @Table("karma_votes"), @UuidGenerator id, @ManyToOne(LAZY) CommentEntity comment, @ManyToOne(LAZY) UserEntity voter, int value) in `src/main/java/dev/leocamacho/topicpractice/jpa/entities/KarmaVoteEntity.java`
+- [X] T010 [P] Create `CommentThreadEntity` (@Entity, @Table("comment_threads"), @UuidGenerator id, @Enumerated(STRING) targetType, UUID targetId, @Column unique constraint via @Table uniqueConstraints) in `src/main/java/dev/leocamacho/topicpractice/jpa/entities/CommentThreadEntity.java`
+- [X] T011 [P] Create `CommentEntity` (@Entity, @Table("comments"), @UuidGenerator id, content VARCHAR(2000), @ManyToOne(LAZY) UserEntity author, authorDisplayName, @ManyToOne(LAZY) CommentThreadEntity thread, @ManyToOne(LAZY, nullable) CommentEntity parentComment, LocalDateTime createdAt) in `src/main/java/dev/leocamacho/topicpractice/jpa/entities/CommentEntity.java`
+- [X] T012 [P] Create `KarmaVoteEntity` (@Entity, @Table("karma_votes"), @UuidGenerator id, @ManyToOne(LAZY) CommentEntity comment, @ManyToOne(LAZY) UserEntity voter, int value) in `src/main/java/dev/leocamacho/topicpractice/jpa/entities/KarmaVoteEntity.java`
 
 **Repositorios** (pueden crearse en paralelo):
 
-- [ ] T013 [P] Create `CommentThreadRepository` with `findByTargetTypeAndTargetId(CommentTargetType, UUID): Optional<CommentThreadEntity>` in `src/main/java/dev/leocamacho/topicpractice/jpa/repositories/CommentThreadRepository.java`
-- [ ] T014 [P] Create `CommentRepository` with `findByThreadAndParentCommentIsNullOrderByCreatedAtDesc`, `findByParentCommentOrderByCreatedAtDesc`, `findByParentCommentIdInOrderByCreatedAtDesc(Collection<UUID>)` in `src/main/java/dev/leocamacho/topicpractice/jpa/repositories/CommentRepository.java`
-- [ ] T015 [P] Create `KarmaVoteRepository` with `findByCommentAndVoter`, JPQL queries `sumKarmaByCommentId`, `countUpvotesByCommentId`, `countDownvotesByCommentId`, `findByCommentIdsAndVoterId` in `src/main/java/dev/leocamacho/topicpractice/jpa/repositories/KarmaVoteRepository.java`
+- [X] T013 [P] Create `CommentThreadRepository` with `findByTargetTypeAndTargetId(CommentTargetType, UUID): Optional<CommentThreadEntity>` in `src/main/java/dev/leocamacho/topicpractice/jpa/repositories/CommentThreadRepository.java`
+- [X] T014 [P] Create `CommentRepository` with `findByThreadAndParentCommentIsNullOrderByCreatedAtDesc`, `findByParentCommentOrderByCreatedAtDesc`, `findByParentCommentIdInOrderByCreatedAtDesc(Collection<UUID>)` in `src/main/java/dev/leocamacho/topicpractice/jpa/repositories/CommentRepository.java`
+- [X] T015 [P] Create `KarmaVoteRepository` with `findByCommentAndVoter`, JPQL queries `sumKarmaByCommentId`, `countUpvotesByCommentId`, `countDownvotesByCommentId`, `findByCommentIdsAndVoterId` in `src/main/java/dev/leocamacho/topicpractice/jpa/repositories/KarmaVoteRepository.java`
 
 **Input types y schema GraphQL** (pueden crearse en paralelo):
 
-- [ ] T016 [P] Create `PostCommentInput` record (targetType, targetId, parentCommentId, authorId, authorDisplayName, content) in `src/main/java/dev/leocamacho/topicpractice/graphql/types/PostCommentInput.java`
-- [ ] T017 [P] Create `VoteCommentInput` record (commentId, voterId, value) in `src/main/java/dev/leocamacho/topicpractice/graphql/types/VoteCommentInput.java`
-- [ ] T018 [P] Add `Comment` type, `CommentTargetType` enum, `KarmaVoteValue` enum, `PostCommentInput` input and `VoteCommentInput` input to `src/main/resources/graphql/schema.graphqls` (no añadir aún las operaciones Query/Mutation — se agregan por historia)
+- [X] T016 [P] Create `PostCommentInput` record (targetType, targetId, parentCommentId, authorId, authorDisplayName, content) in `src/main/java/dev/leocamacho/topicpractice/graphql/types/PostCommentInput.java`
+- [X] T017 [P] Create `VoteCommentInput` record (commentId, voterId, value) in `src/main/java/dev/leocamacho/topicpractice/graphql/types/VoteCommentInput.java`
+- [X] T018 [P] Add `Comment` type, `CommentTargetType` enum, `KarmaVoteValue` enum, `PostCommentInput` input and `VoteCommentInput` input to `src/main/resources/graphql/schema.graphqls` (no añadir aún las operaciones Query/Mutation — se agregan por historia)
 
 **Checkpoint**: Fundación lista — las historias de usuario pueden comenzar.
 
@@ -79,17 +79,17 @@ la instancia local y verificar que devuelve comentarios con `replies`, `karma`, 
 
 ### Implementation for User Story 1
 
-- [ ] T019 [P] [US1] Create `GetCommentsQuery` interface with `record Query(CommentTargetType targetType, UUID targetId)` and `sealed interface Result { record Success(List<CommentEntity> comments) implements Result; }` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/GetCommentsQuery.java`
-- [ ] T020 [P] [US1] Create `GetRepliesQuery` interface with `record Query(UUID parentCommentId)` and `sealed interface Result { record Success; record CommentNotFound; }` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/GetRepliesQuery.java`
-- [ ] T021 [P] [US1] Create `GetCommentsQueryImpl` — finds or returns empty list when thread absent; loads root comments via `findByThreadAndParentCommentIsNullOrderByCreatedAtDesc` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetCommentsQueryImpl.java`
-- [ ] T022 [P] [US1] Create `GetRepliesQueryImpl` — loads `CommentEntity` by id, returns `CommentNotFound` if absent, else `findByParentCommentOrderByCreatedAtDesc` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetRepliesQueryImpl.java`
-- [ ] T023 [US1] Create `CommentResolver` with `@QueryMapping getComments` (switch on GetCommentsQuery.Result) and `@QueryMapping getReplies` (switch on GetRepliesQuery.Result, throws COMMENT_NOT_FOUND on miss) in `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
-- [ ] T024 [US1] Add `@BatchMapping replies(List<CommentEntity> comments): Map<CommentEntity, List<CommentEntity>>` using `CommentRepository.findByParentCommentIdInOrderByCreatedAtDesc` to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
-- [ ] T025 [US1] Add `@BatchMapping karma`, `@BatchMapping upvotes`, `@BatchMapping downvotes` using `KarmaVoteRepository` aggregate queries to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
-- [ ] T026 [P] [US1] Add `getComments(targetType: CommentTargetType!, targetId: ID!): [Comment!]!` and `getReplies(parentCommentId: ID!): [Comment!]!` to `Query` type in `src/main/resources/graphql/schema.graphqls`
-- [ ] T027 [P] [US1] Unit test for `GetCommentsQueryImpl` (hilo con comentarios, hilo vacío, hilo inexistente devuelve lista vacía) in `src/test/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetCommentsQueryImplTest.java`
-- [ ] T028 [P] [US1] Unit test for `GetRepliesQueryImpl` (replies existentes, padre inexistente devuelve CommentNotFound) in `src/test/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetRepliesQueryImplTest.java`
-- [ ] T029 [US1] Spring Boot test for `getComments` and `getReplies` using `ExecutionGraphQlServiceTester` with `@MockitoBean` for handlers in `src/test/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolverTest.java`
+- [X] T019 [P] [US1] Create `GetCommentsQuery` interface with `record Query(CommentTargetType targetType, UUID targetId)` and `sealed interface Result { record Success(List<CommentEntity> comments) implements Result; }` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/GetCommentsQuery.java`
+- [X] T020 [P] [US1] Create `GetRepliesQuery` interface with `record Query(UUID parentCommentId)` and `sealed interface Result { record Success; record CommentNotFound; }` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/GetRepliesQuery.java`
+- [X] T021 [P] [US1] Create `GetCommentsQueryImpl` — finds or returns empty list when thread absent; loads root comments via `findByThreadAndParentCommentIsNullOrderByCreatedAtDesc` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetCommentsQueryImpl.java`
+- [X] T022 [P] [US1] Create `GetRepliesQueryImpl` — loads `CommentEntity` by id, returns `CommentNotFound` if absent, else `findByParentCommentOrderByCreatedAtDesc` in `src/main/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetRepliesQueryImpl.java`
+- [X] T023 [US1] Create `CommentResolver` with `@QueryMapping getComments` (switch on GetCommentsQuery.Result) and `@QueryMapping getReplies` (switch on GetRepliesQuery.Result, throws COMMENT_NOT_FOUND on miss) in `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
+- [X] T024 [US1] Add `@BatchMapping replies(List<CommentEntity> comments): Map<CommentEntity, List<CommentEntity>>` using `CommentRepository.findByParentCommentIdInOrderByCreatedAtDesc` to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
+- [X] T025 [US1] Add `@BatchMapping karma`, `@BatchMapping upvotes`, `@BatchMapping downvotes` using `KarmaVoteRepository` aggregate queries to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
+- [X] T026 [P] [US1] Add `getComments(targetType: CommentTargetType!, targetId: ID!): [Comment!]!` and `getReplies(parentCommentId: ID!): [Comment!]!` to `Query` type in `src/main/resources/graphql/schema.graphqls`
+- [X] T027 [P] [US1] Unit test for `GetCommentsQueryImpl` (hilo con comentarios, hilo vacío, hilo inexistente devuelve lista vacía) in `src/test/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetCommentsQueryImplTest.java`
+- [X] T028 [P] [US1] Unit test for `GetRepliesQueryImpl` (replies existentes, padre inexistente devuelve CommentNotFound) in `src/test/java/dev/leocamacho/topicpractice/handlers/queries/impl/GetRepliesQueryImplTest.java`
+- [X] T029 [US1] Spring Boot test for `getComments` and `getReplies` using `ExecutionGraphQlServiceTester` with `@MockitoBean` for handlers in `src/test/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolverTest.java`
 
 **Checkpoint**: US1 completamente funcional y verificable de forma independiente.
 
@@ -105,11 +105,11 @@ luego `getComments` para verificar que el comentario aparece con karma = 0.
 
 ### Implementation for User Story 2
 
-- [ ] T030 [P] [US2] Create `PostCommentHandler` interface with full `Command` record (targetType, targetId, parentCommentId, authorId, authorDisplayName, content) and `sealed interface Result { Success, ParentCommentNotFound, AuthorNotFound, ContentInvalid }` in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/PostCommentHandler.java`
-- [ ] T031 [US2] Create `PostCommentHandlerImpl` implementing both paths — root comment (find/create thread via CommentThreadRepository, load UserEntity, validate content, save CommentEntity) and reply (load parent CommentEntity, load UserEntity, validate content, save CommentEntity with parentComment set) in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImpl.java`
-- [ ] T032 [US2] Add `@MutationMapping postComment` with exhaustive switch on `PostCommentHandler.Result` to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
-- [ ] T033 [P] [US2] Add `postComment(input: PostCommentInput!): Comment!` to `Mutation` type in `src/main/resources/graphql/schema.graphqls`
-- [ ] T034 [P] [US2] Unit test for `PostCommentHandlerImpl` root comment path (hilo nuevo creado, hilo existente reutilizado, autor inexistente, contenido inválido) in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImplTest.java`
+- [X] T030 [P] [US2] Create `PostCommentHandler` interface with full `Command` record (targetType, targetId, parentCommentId, authorId, authorDisplayName, content) and `sealed interface Result { Success, ParentCommentNotFound, AuthorNotFound, ContentInvalid }` in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/PostCommentHandler.java`
+- [X] T031 [US2] Create `PostCommentHandlerImpl` implementing both paths — root comment (find/create thread via CommentThreadRepository, load UserEntity, validate content, save CommentEntity) and reply (load parent CommentEntity, load UserEntity, validate content, save CommentEntity with parentComment set) in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImpl.java`
+- [X] T032 [US2] Add `@MutationMapping postComment` with exhaustive switch on `PostCommentHandler.Result` to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
+- [X] T033 [P] [US2] Add `postComment(input: PostCommentInput!): Comment!` to `Mutation` type in `src/main/resources/graphql/schema.graphqls`
+- [X] T034 [P] [US2] Unit test for `PostCommentHandlerImpl` root comment path (hilo nuevo creado, hilo existente reutilizado, autor inexistente, contenido inválido) in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImplTest.java`
 
 **Checkpoint**: US2 completo — `postComment` de comentario raíz funcional.
 
@@ -125,9 +125,9 @@ aparece como reply directo bajo ese comentario.
 
 ### Implementation for User Story 3
 
-- [ ] T035 [P] [US3] Unit test for `PostCommentHandlerImpl` reply path (reply a comentario existente, padre inexistente devuelve ParentCommentNotFound) in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImplTest.java`
-- [ ] T036 [P] [US3] Unit test for `PostCommentHandlerImpl` reply de segundo nivel (reply a un reply) in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImplTest.java`
-- [ ] T037 [US3] Spring Boot test for `postComment` mutation (comentario raíz + reply directo + reply de reply) in `src/test/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolverTest.java`
+- [X] T035 [P] [US3] Unit test for `PostCommentHandlerImpl` reply path (reply a comentario existente, padre inexistente devuelve ParentCommentNotFound) in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImplTest.java`
+- [X] T036 [P] [US3] Unit test for `PostCommentHandlerImpl` reply de segundo nivel (reply a un reply) in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/PostCommentHandlerImplTest.java`
+- [X] T037 [US3] Spring Boot test for `postComment` mutation (comentario raíz + reply directo + reply de reply) in `src/test/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolverTest.java`
 
 **Checkpoint**: US2 + US3 independientemente verificables — posting y threading funcional.
 
@@ -144,12 +144,12 @@ y verificar error SELF_VOTE_NOT_ALLOWED.
 
 ### Implementation for User Story 4
 
-- [ ] T038 [P] [US4] Create `VoteKarmaHandler` interface with `record Command(UUID commentId, UUID voterId, KarmaVoteValue value)` and `sealed interface Result { Voted(CommentEntity), VoteRemoved(CommentEntity), CommentNotFound, VoterNotFound, SelfVoteNotAllowed }` in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/VoteKarmaHandler.java`
-- [ ] T039 [US4] Create `VoteKarmaHandlerImpl` — load comment+voter, guard self-vote, for UPVOTE/DOWNVOTE upsert KarmaVoteEntity via `findByCommentAndVoter`, for REMOVE delete if present (idempotent) in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/impl/VoteKarmaHandlerImpl.java`
-- [ ] T040 [US4] Add `@MutationMapping voteComment` with exhaustive switch on `VoteKarmaHandler.Result` (Voted → comment, VoteRemoved → comment, errors → BaseException) to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
-- [ ] T041 [P] [US4] Add `voteComment(input: VoteCommentInput!): Comment!` to `Mutation` type in `src/main/resources/graphql/schema.graphqls`
-- [ ] T042 [P] [US4] Unit test for `VoteKarmaHandlerImpl` covering: primer upvote, primer downvote, reemplazar upvote→downvote, reemplazar downvote→upvote, REMOVE con voto previo, REMOVE sin voto previo (idempotente), self-vote guard, comment not found, voter not found in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/VoteKarmaHandlerImplTest.java`
-- [ ] T043 [US4] Spring Boot test for `voteComment` mutation (upvote, replace, remove, self-vote error) in `src/test/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolverTest.java`
+- [X] T038 [P] [US4] Create `VoteKarmaHandler` interface with `record Command(UUID commentId, UUID voterId, KarmaVoteValue value)` and `sealed interface Result { Voted(CommentEntity), VoteRemoved(CommentEntity), CommentNotFound, VoterNotFound, SelfVoteNotAllowed }` in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/VoteKarmaHandler.java`
+- [X] T039 [US4] Create `VoteKarmaHandlerImpl` — load comment+voter, guard self-vote, for UPVOTE/DOWNVOTE upsert KarmaVoteEntity via `findByCommentAndVoter`, for REMOVE delete if present (idempotent) in `src/main/java/dev/leocamacho/topicpractice/handlers/commands/impl/VoteKarmaHandlerImpl.java`
+- [X] T040 [US4] Add `@MutationMapping voteComment` with exhaustive switch on `VoteKarmaHandler.Result` (Voted → comment, VoteRemoved → comment, errors → BaseException) to `src/main/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolver.java`
+- [X] T041 [P] [US4] Add `voteComment(input: VoteCommentInput!): Comment!` to `Mutation` type in `src/main/resources/graphql/schema.graphqls`
+- [X] T042 [P] [US4] Unit test for `VoteKarmaHandlerImpl` covering: primer upvote, primer downvote, reemplazar upvote→downvote, reemplazar downvote→upvote, REMOVE con voto previo, REMOVE sin voto previo (idempotente), self-vote guard, comment not found, voter not found in `src/test/java/dev/leocamacho/topicpractice/handlers/commands/impl/VoteKarmaHandlerImplTest.java`
+- [X] T043 [US4] Spring Boot test for `voteComment` mutation (upvote, replace, remove, self-vote error) in `src/test/java/dev/leocamacho/topicpractice/graphql/resolvers/CommentResolverTest.java`
 
 **Checkpoint**: Todas las historias de usuario son independientemente funcionales y verificables.
 
@@ -159,9 +159,9 @@ y verificar error SELF_VOTE_NOT_ALLOWED.
 
 **Purpose**: Validación final, documentación y datos de prueba locales.
 
-- [ ] T044 Run `./gradlew test` and resolve all failures and compilation warnings
-- [ ] T045 Document `CommentResolver` `@BatchMapping` ArchUnit exception in `CLAUDE.md` under "Excepción documentada" (same pattern as `QuestionResolver` + `AnswerOptionRepository`)
-- [ ] T046 [P] Add sample comments seed to `src/main/java/dev/leocamacho/topicpractice/init/DataInitializer.java` for local profile (one thread per course, 2–3 comments with 1 reply each)
+- [X] T044 Run `./gradlew test` and resolve all failures and compilation warnings
+- [X] T045 Document `CommentResolver` `@BatchMapping` ArchUnit exception in `CLAUDE.md` under "Excepción documentada" (same pattern as `QuestionResolver` + `AnswerOptionRepository`)
+- [X] T046 [P] Add sample comments seed to `src/main/java/dev/leocamacho/topicpractice/init/DataInitializer.java` for local profile (one thread per course, 2–3 comments with 1 reply each)
 
 ---
 
